@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "z_aio"
-version = "0.1.0"
+version = "0.2.0"
 name = "Z Auto Instance Offset"
 tagline = "Set collection instance offsets from root object origins"
 maintainer = "Oleksandr Gubanov"
