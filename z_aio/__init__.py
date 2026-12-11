@@ -1,5 +1,5 @@
 bl_info = {"name":"Z Auto Instance Offset (Z_AIO)", "author":"Oleksandr Gubanov",
-           "version":(0,2,0), "blender":(3,2,0), "category":"Object",
+           "version":(0,2,1), "blender":(3,2,0), "category":"Object",
            "location":"View3D > Sidebar > Z_AIO"}
 import bpy
 from bpy.props import EnumProperty, PointerProperty, StringProperty
@@ -44,8 +44,8 @@ class ZAIO_OT_select_preset(bpy.types.Operator):
 
 class ZAIO_MT_presets(bpy.types.Menu):
     bl_label = 'Presets'
-    bl_description = ('Select a saved preset. Custom means the current settings are not saved '
-                      'as the selected preset. Use + to save a new preset or the save icon to update the selected preset for reuse')
+    bl_description = ('Select or reload a saved preset. An asterisk indicates unsaved changes. '
+                      'Use + to save a new preset or the save icon to save changes to the selected preset')
 
     def draw(self, context):
         s = context.scene.zaio_settings
@@ -53,68 +53,107 @@ class ZAIO_MT_presets(bpy.types.Menu):
         if not _store.items:
             layout.label(text='No saved presets')
         for p in _store.items:
-            icon = 'CHECKMARK' if p['id'] == s.preset_id and _store.matches(s) else 'NONE'
+            icon = 'CHECKMARK' if p['id'] == s.preset_id else 'NONE'
             op = layout.operator('zaio.select_preset', text=p['name'], icon=icon, translate=False)
             op.preset_id = p['id']
 
 
-class ZAIO_OT_manage_preset(bpy.types.Operator):
-    bl_idname = 'zaio.manage_preset'
-    bl_label = 'Manage Preset'
+class ZAIO_OT_save_new_preset(bpy.types.Operator):
+    bl_idname = 'zaio.save_new_preset'
+    bl_label = 'Save as New Preset'
+    bl_description = 'Create a new preset from the current settings without changing any existing preset'
     bl_options = {'INTERNAL'}
-    action: EnumProperty(items=[('ADD','New Preset',''), ('SAVE','Update Preset',''),
-                                ('RENAME','Rename Preset',''), ('DELETE','Delete Preset','')],
-                         options={'HIDDEN'})
     name: StringProperty(name='Name')
-    preset_id: StringProperty(options={'HIDDEN'})
-
-    @classmethod
-    def description(cls, context, properties):
-        return {'ADD': 'Save the current settings as a new preset for reuse',
-                'SAVE': 'Update the selected preset with the current custom settings',
-                'RENAME': 'Rename the selected saved preset',
-                'DELETE': 'Delete the selected saved preset'}.get(properties.action, 'Manage preset')
 
     def invoke(self, context, event):
-        s = context.scene.zaio_settings
-        self.preset_id = s.preset_id
-        p = _store.get(self.preset_id)
-        if self.action == 'ADD':
-            self.name = _store.next_name()
-            return context.window_manager.invoke_props_dialog(self)
-        if not p:
-            self.report({'WARNING'}, 'Select a saved preset first')
-            return {'CANCELLED'}
-        if self.action == 'RENAME':
-            self.name = p['name']
-            return context.window_manager.invoke_props_dialog(self)
-        if self.action == 'DELETE':
-            return context.window_manager.invoke_confirm(self, event)
-        return self.execute(context)
+        self.name = _store.next_name()
+        return context.window_manager.invoke_props_dialog(self)
 
     def draw(self, context):
         self.layout.prop(self, 'name')
 
     def execute(self, context):
         s = context.scene.zaio_settings
-        key = self.preset_id or s.preset_id
         try:
-            if self.action == 'ADD':
-                s.preset_id = _store.add(self.name, settings_tuple(s))
-            elif self.action == 'SAVE':
-                _store.update(key, settings_tuple(s))
-                s.preset_id = key
-            elif self.action == 'RENAME':
-                _store.rename(key, self.name)
-            elif self.action == 'DELETE':
-                _store.remove(key)
-                if s.preset_id == key:
-                    s.preset_id = ''
+            s.preset_id = _store.add(self.name, settings_tuple(s))
         except (OSError, ValueError) as exc:
             self.report({'ERROR'}, str(exc))
             return {'CANCELLED'}
-        self.report({'INFO'}, {'ADD':'Preset created', 'SAVE':'Preset updated',
-                              'RENAME':'Preset renamed', 'DELETE':'Preset deleted'}[self.action])
+        self.report({'INFO'}, 'Preset created')
+        return {'FINISHED'}
+
+
+class ZAIO_OT_save_preset_changes(bpy.types.Operator):
+    bl_idname = 'zaio.save_preset_changes'
+    bl_label = 'Save Preset Changes'
+    bl_description = 'Save changes to the selected preset. Use + to create a separate preset instead'
+    bl_options = {'INTERNAL'}
+
+    def execute(self, context):
+        s = context.scene.zaio_settings
+        try:
+            _store.update(s.preset_id, settings_tuple(s))
+        except (OSError, ValueError) as exc:
+            self.report({'ERROR'}, str(exc))
+            return {'CANCELLED'}
+        self.report({'INFO'}, 'Preset changes saved')
+        return {'FINISHED'}
+
+
+class ZAIO_OT_rename_preset(bpy.types.Operator):
+    bl_idname = 'zaio.rename_preset'
+    bl_label = 'Rename Preset'
+    bl_description = 'Rename the selected preset without changing its saved settings'
+    bl_options = {'INTERNAL'}
+    name: StringProperty(name='Name')
+    preset_id: StringProperty(options={'HIDDEN'})
+
+    def invoke(self, context, event):
+        self.preset_id = context.scene.zaio_settings.preset_id
+        p = _store.get(self.preset_id)
+        if not p:
+            self.report({'WARNING'}, 'Select a saved preset first')
+            return {'CANCELLED'}
+        self.name = p['name']
+        return context.window_manager.invoke_props_dialog(self)
+
+    def draw(self, context):
+        self.layout.prop(self, 'name')
+
+    def execute(self, context):
+        try:
+            _store.rename(self.preset_id, self.name)
+        except (OSError, ValueError) as exc:
+            self.report({'ERROR'}, str(exc))
+            return {'CANCELLED'}
+        self.report({'INFO'}, 'Preset renamed')
+        return {'FINISHED'}
+
+
+class ZAIO_OT_delete_preset(bpy.types.Operator):
+    bl_idname = 'zaio.delete_preset'
+    bl_label = 'Delete Preset'
+    bl_description = 'Delete the selected saved preset after confirmation. Keep the current offset settings'
+    bl_options = {'INTERNAL'}
+    preset_id: StringProperty(options={'HIDDEN'})
+
+    def invoke(self, context, event):
+        self.preset_id = context.scene.zaio_settings.preset_id
+        if not _store.get(self.preset_id):
+            self.report({'WARNING'}, 'Select a saved preset first')
+            return {'CANCELLED'}
+        return context.window_manager.invoke_confirm(self, event)
+
+    def execute(self, context):
+        s = context.scene.zaio_settings
+        try:
+            _store.remove(self.preset_id)
+        except (OSError, ValueError) as exc:
+            self.report({'ERROR'}, str(exc))
+            return {'CANCELLED'}
+        if s.preset_id == self.preset_id:
+            s.preset_id = ''
+        self.report({'INFO'}, 'Preset deleted')
         return {'FINISHED'}
 
 
@@ -169,16 +208,20 @@ class ZAIO_OT_apply(bpy.types.Operator):
 def draw_presets(layout, settings):
     p = _store.get(settings.preset_id)
     clean = _store.matches(settings)
+    label = p['name'] + ('' if clean else '*') if p else 'Custom*'
     split = layout.split(factor=0.23, align=True)
     split.label(text='Presets')
     row = split.row(align=True)
-    row.menu('ZAIO_MT_presets', text=p['name'] if clean else 'Custom*', translate=False)
-    for action, icon, enabled in (
-            ('ADD','ADD',True), ('SAVE','FILE_TICK',bool(p) and not clean),
-            ('RENAME','GREASEPENCIL',clean), ('DELETE','REMOVE',clean)):
+    row.menu('ZAIO_MT_presets', text=label, translate=False)
+    save_operator = 'zaio.save_preset_changes' if p else 'zaio.save_new_preset'
+    for operator, icon, enabled in (
+            ('zaio.save_new_preset','ADD',True),
+            (save_operator,'FILE_TICK',not clean),
+            ('zaio.rename_preset','GREASEPENCIL',bool(p)),
+            ('zaio.delete_preset','TRASH',bool(p))):
         sub = row.row(align=True)
         sub.enabled = enabled and not _store.error
-        sub.operator('zaio.manage_preset', text='', icon=icon).action = action
+        sub.operator(operator, text='', icon=icon)
     if _store.error:
         layout.label(text='Preset file could not be read', icon='ERROR')
 
@@ -217,7 +260,8 @@ class ZAIO_PT_panel(bpy.types.Panel):
 
 
 classes = (ZAIO_Settings, ZAIO_OT_select_preset, ZAIO_MT_presets,
-           ZAIO_OT_manage_preset, ZAIO_OT_apply, ZAIO_PT_panel)
+           ZAIO_OT_save_new_preset, ZAIO_OT_save_preset_changes,
+           ZAIO_OT_rename_preset, ZAIO_OT_delete_preset, ZAIO_OT_apply, ZAIO_PT_panel)
 def register():
     global _store
     from pathlib import Path
