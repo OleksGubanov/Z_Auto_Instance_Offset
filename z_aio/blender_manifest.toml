@@ -1,0 +1,9 @@
+schema_version = "1.0.0"
+id = "z_aio"
+version = "0.1.0"
+name = "Z Auto Instance Offset"
+tagline = "Set collection instance offsets from root object origins"
+maintainer = "Oleksandr Gubanov"
+type = "add-on"
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
