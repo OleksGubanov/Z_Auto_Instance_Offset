@@ -1,8 +1,17 @@
 # Z Auto Instance Offset (Z_AIO)
 
-Version 0.2.1
+Version 1.0.0
 
-Install the z_aio folder as a legacy add-on (Blender 3.2+) or package its contents as an Extension (4.2+). Open View3D > Sidebar > Z_AIO.
+## Installation
+
+Download the appropriate ZIP from [GitHub Releases](https://github.com/OleksGubanov/Z_Auto_Instance_Offset/releases/latest):
+
+- Extension: Blender 4.2 and later. Use Preferences > Add-ons > Install from Disk.
+- Legacy: Blender 3.2–4.1. Install the legacy ZIP through Add-ons preferences.
+
+Enable the add-on if needed. Open 3D Viewport > Sidebar (N) > Z_AIO.
+
+The workflow was confirmed by the author in Blender 5.3. Earlier versions are compatibility targets, not individually runtime-tested.
 
 ## Presets
 
@@ -17,4 +26,12 @@ Average uses the mean of root origins. Manual chooses the real root origin close
 
 ## Tests
 
-Run python test_zaio.py to exercise the standalone preset store and calculation helpers. Blender 5.3 user testing confirmed the 0.1.0 calculation behavior. The 0.2.0 workflow was confirmed by the user in Blender 5.3. The 0.2.1 preset UI changes still need in-app validation.
+Run python test_zaio.py to exercise the standalone preset store and calculation helpers. Blender 5.3 user testing confirmed the 0.1.0 calculation behavior. The 0.2.0 workflow was confirmed by the user in Blender 5.3. The 0.2.1 preset UI was accepted by the user in Blender 5.3; 1.0.0 preserves that implementation.
+
+## Building and releasing
+
+Run `python3 test_zaio.py` and `python3 scripts/build_release.py` with Python 3.11 or later. The Release workflow builds both ZIPs, runs tests, verifies package contents and publishes the version from the manifest. It can also be started manually from the Actions tab on main. Pushes to main trigger publication only for explicit release commits that change the manifest.
+
+## License
+
+GPL-3.0-or-later, matching the Blender Extension manifest. See [LICENSE](LICENSE).

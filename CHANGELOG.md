@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0
+- First stable release, promoted from the user-accepted 0.2.1 implementation.
+- No changes to offset calculations, preset behavior or panel layout.
+- Automated release tests, installable Extension and Legacy ZIP packaging, and GitHub Release publication.
+- Include the full GPL-3.0 license text matching the existing GPL-3.0-or-later manifest.
+
 ## 0.2.1
 - Preserve the selected preset name and mark unsaved changes with an asterisk.
 - Separate Save as New Preset, Save Preset Changes, Rename Preset and Delete Preset operators with specific tooltips.

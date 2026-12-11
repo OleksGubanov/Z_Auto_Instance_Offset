@@ -1,5 +1,5 @@
 bl_info = {"name":"Z Auto Instance Offset (Z_AIO)", "author":"Oleksandr Gubanov",
-           "version":(0,2,1), "blender":(3,2,0), "category":"Object",
+           "version":(1,0,0), "blender":(3,2,0), "category":"Object",
            "location":"View3D > Sidebar > Z_AIO"}
 import bpy
 from bpy.props import EnumProperty, PointerProperty, StringProperty
