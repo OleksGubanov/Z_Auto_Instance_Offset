@@ -1,9 +1,11 @@
 schema_version = "1.0.0"
 id = "z_aio"
-version = "1.0.0"
+version = "1.0.1"
 name = "Z Auto Instance Offset"
-tagline = "Set collection instance offsets from root object origins"
-maintainer = "Oleksandr Gubanov"
+tagline = "Set collection instance offsets from object origins"
+maintainer = "Zingless"
 type = "add-on"
+website = "https://github.com/OleksGubanov/Z_Auto_Instance_Offset"
+tags = ["Object"]
 blender_version_min = "4.2.0"
 license = ["SPDX:GPL-3.0-or-later"]

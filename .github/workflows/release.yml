@@ -51,3 +51,13 @@ jobs:
             --title "Z Auto Instance Offset v$VERSION" \
             --notes-file RELEASE_NOTES.md \
             --latest
+
+          # Remove only the superseded 1.0.0 release after both replacement assets exist.
+          # Preserve its Git tag as a record of the previous public version.
+          if [ "$TAG" = "v1.0.1" ]; then
+            gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+              | python3 -c 'import json,sys; a={x["name"] for x in json.load(sys.stdin)["assets"]}; assert {"Z_AIO_1.0.1_Extension.zip","Z_AIO_1.0.1_Legacy.zip"} <= a'
+            if gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release delete v1.0.0 --repo "$GITHUB_REPOSITORY" --yes
+            fi
+          fi

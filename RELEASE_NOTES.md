@@ -1,28 +1,15 @@
-# Z Auto Instance Offset (Z_AIO) v1.0.0
+# Z Auto Instance Offset v1.0.1
 
-First stable release of the compact Blender add-on for assigning Collection Instance Offset from object origins.
+A compact Blender add-on for quickly setting collection instance offsets from the contents of each collection.
 
-## Features
+- One panel: choose Min, Max, Average or Zero independently for X/Y/Z.
+- Near 2D and Average presets, with create, save, rename and delete controls.
+- Selected Objects, Selected Collections or All Collections; leaf collections only.
+- Presets, current settings and source persist across sessions and projects.
+- Existing presets are migrated without deleting the original file.
 
-- Average and Manual modes with independent Min, Max, Average and Zero axis settings.
-- Root-object origins; descendants do not contribute additional origins.
-- Process selected objects, selected Outliner collections or all collections; leaf collections only.
-- Persistent presets, including Near 2D (X Min, Y Min, Z Zero).
-- Save as New Preset, Save Preset Changes, Rename Preset and Delete Preset.
-- Unsaved changes indicated by an asterisk.
-- Undo for offset operations; no background handlers or timers.
+Install the Extension ZIP for Blender 4.2+ or the Legacy ZIP for Blender 3.2+. Open 3D Viewport > Sidebar > Z_AIO.
 
-## Downloads
+Automated tests cover calculation, migration, restart persistence and safe storage. The revised UI and actual Blender restart still require in-app verification. Existing instances can shift when collection offsets change.
 
-| Package | Blender |
-| --- | --- |
-| Extension | 4.2+ |
-| Legacy | 3.2+ |
-
-Install the appropriate ZIP through Blender Preferences, then open the 3D Viewport sidebar (N) > Z_AIO.
-
-The author accepted the 0.2.1 workflow in Blender 5.3. Version 1.0.0 retains the same offset and preset implementation. Older Blender versions are compatibility targets, not individually runtime-tested.
-
-Note: changing a collection's instance offset may move existing collection instances relative to their instance origins.
-
-License: GPL-3.0-or-later.
+Developed by Zingless. GPL-3.0-or-later.

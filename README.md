@@ -1,37 +1,30 @@
 # Z Auto Instance Offset (Z_AIO)
 
-Version 1.0.0
+A compact Blender add-on for quickly setting collection instance offsets based on the contents of each collection.
+
+[Download latest release](https://github.com/OleksGubanov/Z_Auto_Instance_Offset/releases/latest)
+
+## Features
+
+- Calculate offsets from root object origins; ignore child objects.
+- Set X, Y and Z independently: **Min**, **Max**, **Average** or **Zero**.
+- Reusable presets: **Near 2D** (Min, Min, Zero) and **Average** (Average, Average, Average).
+- Create, update, rename and delete presets.
+- Process selected objects, selected collections in the Outliner, or all collections. Only leaf collections are processed.
+- Presets, current axis choices and collection source are saved automatically across Blender sessions and projects.
 
 ## Installation
 
-Download the appropriate ZIP from [GitHub Releases](https://github.com/OleksGubanov/Z_Auto_Instance_Offset/releases/latest):
+Download the Extension ZIP for Blender 4.2+ or the Legacy ZIP for Blender 3.2–4.1. Install it through Blender Preferences, enable the add-on and open the 3D Viewport sidebar (N) > Z_AIO.
 
-- Extension: Blender 4.2 and later. Use Preferences > Add-ons > Install from Disk.
-- Legacy: Blender 3.2–4.1. Install the legacy ZIP through Add-ons preferences.
+Choose a preset or adjust the axes, choose a collection source and click **Set Offset**. Existing collection instances may shift when their source collection offset changes.
 
-Enable the add-on if needed. Open 3D Viewport > Sidebar (N) > Z_AIO.
+The original workflow was tested by the author in Blender 5.3. Older Blender versions are API compatibility targets. The 1.0.1 persistence changes have automated tests and need an in-Blender restart check.
 
-The workflow was confirmed by the author in Blender 5.3. Earlier versions are compatibility targets, not individually runtime-tested.
+## Settings
 
-## Presets
-
-The default preset Near 2D uses X Min, Y Min and Z Zero.
-The Presets dropdown selects a saved preset. An asterisk after the selected preset name indicates unsaved changes. Custom* is used only when no saved preset is selected. Use + (Save as New Preset) to create a separate preset, the save icon (Save Preset Changes) to update the selected preset, the pencil (Rename Preset) to rename, and the trash icon (Delete Preset) to delete after confirmation. If no saved preset is selected, the save icon creates a new preset instead. Names must be unique. Rename and delete are available whenever a saved preset is selected. Deleting a preset keeps the current settings. Presets are saved immediately to the Blender user config directory under z_aio/presets.json, independently of the blend file. The current source is scene-specific and is not part of a preset.
-
-## Set Offset
-
-Choose Selected Objects, Selected Collections or All Collections in the source dropdown, then click Set Offset.
-
-Average uses the mean of root origins. Manual chooses the real root origin closest to the normalized target on Min/Max axes; Average and Zero override individual coordinates. Only leaf collections are processed. Existing instances may shift. Parent filtering ignores descendants of ancestors in the same collection. Selection from all Outliners in the current window is combined. All Collections scans the file, including unused collections. No handlers or timers.
-
-## Tests
-
-Run python test_zaio.py to exercise the standalone preset store and calculation helpers. Blender 5.3 user testing confirmed the 0.1.0 calculation behavior. The 0.2.0 workflow was confirmed by the user in Blender 5.3. The 0.2.1 preset UI was accepted by the user in Blender 5.3; 1.0.0 preserves that implementation.
-
-## Building and releasing
-
-Run `python3 test_zaio.py` and `python3 scripts/build_release.py` with Python 3.11 or later. The Release workflow builds both ZIPs, runs tests, verifies package contents and publishes the version from the manifest. It can also be started manually from the Actions tab on main. Pushes to main trigger publication only for explicit release commits that change the manifest.
+Settings are stored locally in the add-on's user data directory, outside blend files and the installed code. Legacy preset files are migrated without deleting them. Unsaved preset edits are remembered across sessions, but the preset itself changes only when you save it.
 
 ## License
 
-GPL-3.0-or-later, matching the Blender Extension manifest. See [LICENSE](LICENSE).
+[GPL-3.0-or-later](LICENSE) · Developed by **Zingless**.
